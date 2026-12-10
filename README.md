@@ -27,7 +27,9 @@ This first POC proves the basics: a good-looking 3D world that runs in the brows
 
 Open `web/index.html` in Chrome, Safari or Edge. It needs an internet connection, because it loads Three.js 0.160.0 from the jsDelivr CDN. It works on computers, tablets and phones that support WebGL.
 
-To host it, put `web/index.html` on any static host (GitHub Pages, Netlify, Cloudflare Pages).
+**Play online:** https://eitanlau.github.io/treasure-trail-poc/
+
+Each push to `main` that changes `web/` redeploys the game to GitHub Pages (`.github/workflows/pages.yml`). One-time setup: go to **Settings → Pages** and set Source to **GitHub Actions**.
 
 ### Automated playtest
 
