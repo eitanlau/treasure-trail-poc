@@ -47,6 +47,24 @@ Everything is in `web/index.html`:
 - `prizeMesh()`: the 3D prize models; `ICONS`: the tray icons
 - `sfx` / `startMusic()`: the sounds
 
+## English lessons for Maya
+
+To win each prize, the child answers English questions taken from a 4th-grade review worksheet. Every instruction and question is read aloud in Hebrew and English (the browser's built-in speech), and every 🔊 button repeats it.
+
+| Stop | Prize | Exercise |
+|---|---|---|
+| Starter Village | Map | What does the word mean? (English word → Hebrew meaning) |
+| Sunflower Field | Star | Unscramble the letters into the English word |
+| Mushroom Grove | Gem | Choose the missing word in the sentence |
+| Lighthouse Beach | Shell | Match the question to its answer |
+| Crystal Peak | Crown | Translate the sentence into Hebrew + who says it, Miranda or Jack? |
+
+- A wrong answer gets a gentle "כמעט! נסי שוב" (almost, try again). After two misses the 💡 help appears by itself: the Hebrew translation, the first letter, or one wrong answer removed.
+- Questions are picked at random from the worksheet each time, so a replay is different.
+- All lesson content is in the `WORDS`, `COMPLETE`, `QA`, `TRANSLATE`, `PEOPLE` and `WHO` arrays in `web/index.html`. To teach a new worksheet, replace those arrays.
+- Worksheet fixes: "broa" was missing a letter, so it's scrambled as "daorb"; "Do you have a homework?" is taught as "Do you have homework?".
+- Hebrew speech needs a Hebrew voice on the device. iPhone/iPad and Android have one built in; on Windows it may need the Hebrew language pack. Without one, the Hebrew text is still on screen.
+
 ## Why web, not Roblox
 
 Roblox was the first idea, but its 2026 child-safety rules work against the core goal of connecting children:

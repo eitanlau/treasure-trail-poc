@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Treasure Trail</title>
-<meta name="claude:search" content="A 3D children's adventure game on a colourful low-poly island. The player taps or clicks to walk a small character along a cobblestone trail from one glowing station to the next, collecting a map, star, gem, shell and crown. Uses pictures, sounds and a guiding light instead of written instructions, like a gentle treasure hunt or collect-a-thon.">
+<meta name="claude:search" content="A 3D children's adventure game on a colourful low-poly island. The player taps or clicks to walk a small character along a cobblestone trail from one glowing station to the next, collecting a map, star, gem, shell and crown by answering English-learning questions for Hebrew speakers (word meanings, unscrambling, completing sentences, questions and answers, translation) with spoken Hebrew and English. Uses pictures, sounds and a guiding light instead of written instructions, like a gentle treasure hunt or collect-a-thon.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&display=swap" rel="stylesheet">
 <style>
@@ -88,6 +88,45 @@ button:focus-visible{outline:4px solid #fff;outline-offset:3px}
   </button>
 </div>
 
+
+<style>
+#quiz{position:fixed;inset:0;z-index:32;display:grid;place-items:center;background:rgba(30,20,70,.42);padding:12px;transition:opacity .3s}
+.qcard{width:min(580px,100%);max-height:calc(100dvh - 24px);overflow:auto;background:#fff;border-radius:28px;box-shadow:0 10px 0 rgba(43,33,64,.15),0 24px 60px rgba(20,10,60,.4);padding:16px 18px 18px;display:flex;flex-direction:column;gap:12px;animation:pop .4s cubic-bezier(.3,1.6,.5,1)}
+.qtop{display:flex;align-items:center;gap:10px}
+.qprize svg{width:46px;height:46px;display:block}
+.qdots{display:flex;gap:7px;flex:1;justify-content:center}
+.qdots i{width:15px;height:15px;border-radius:50%;background:#e3e8ef}
+.qdots i.on{background:var(--c)}
+.qx{width:44px;height:44px;border-radius:50%;background:#eef3f8;font-size:20px;flex:none}
+.qins{direction:rtl;display:flex;align-items:center;gap:10px;font-size:21px;line-height:1.25}
+.spk{width:48px;height:48px;border-radius:50%;background:var(--c);display:grid;place-items:center;flex:none;box-shadow:0 4px 0 rgba(0,0,0,.15)}
+.qbig{direction:ltr;display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;text-align:center;font-size:clamp(24px,5.5vw,36px);font-weight:700;line-height:1.2;padding:14px;border-radius:20px;background:#f4f7fb}
+.blank{display:inline-block;min-width:2.4em;border-bottom:4px solid var(--c);color:var(--c)}
+.heb{direction:rtl;unicode-bidi:isolate}
+.qopts{display:grid;gap:10px}
+.qopts.who{grid-template-columns:1fr 1fr}
+.optwrap{position:relative;display:flex}
+.opt{flex:1;min-height:58px;border-radius:18px;background:#fff;border:3px solid #dfe6ee;box-shadow:0 4px 0 #dfe6ee;font-size:clamp(19px,4.6vw,23px);padding:10px 14px;display:flex;align-items:center;justify-content:center;text-align:center;direction:ltr}
+.opt.hasmini{padding-right:58px}
+.opt.person{flex-direction:column;align-items:flex-start;justify-content:flex-start;text-align:left;font-size:14px;line-height:1.35;padding:10px 10px 12px;gap:2px}
+.opt.person b{font-size:22px;margin-bottom:4px}
+.mini{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:40px;height:40px;border-radius:50%;background:var(--c);display:grid;place-items:center}
+.mini svg{width:20px;height:20px}
+.who .mini{top:10px;transform:none}
+.opt.ok,.tile.ok{background:#dcf7e3;border-color:#34a853;box-shadow:0 4px 0 #34a853}
+.opt.bad,.tile.bad{background:#ffe1e1;border-color:#e5383b;animation:shake .4s}
+.opt[disabled]{opacity:.45}.opt.gone{visibility:hidden}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.tiles{display:flex;gap:7px;justify-content:center;flex-wrap:wrap;direction:ltr}
+.tile{width:clamp(38px,10vw,54px);height:clamp(46px,12vw,60px);border-radius:14px;font-size:clamp(24px,6vw,30px);font-weight:700;background:#ffd23f;box-shadow:0 5px 0 #e8a317;border:3px solid transparent}
+.tile.used{visibility:hidden}
+.slots .tile{background:#f4f7fb;box-shadow:inset 0 3px 0 #dfe6ee;border-color:#dfe6ee}
+.qfoot{display:flex;align-items:center;gap:10px;direction:rtl}
+.help{width:48px;height:48px;border-radius:50%;background:#fff4c2;font-size:24px;flex:none;box-shadow:0 4px 0 #f0d77a}
+.hint{font-size:19px;color:#5b5470;line-height:1.3}
+@media(max-width:420px){.qopts.who{grid-template-columns:1fr}}
+</style>
+<div id="quiz" class="hidden" role="dialog" aria-label="English question"></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
 <script type="module">
 import * as THREE from 'three';
@@ -464,7 +503,7 @@ function startMusic(){
 const soundBtn = document.getElementById('soundBtn');
 const drawSound = () => soundBtn.innerHTML = `<svg width="32" height="32" viewBox="0 0 32 32"><path d="M5 12h5l7-6v20l-7-6H5z" fill="#2b2140"/>${soundOn ? '<path d="M21 11a7 7 0 010 10M24 7a12 12 0 010 18" fill="none" stroke="#2b2140" stroke-width="2.6" stroke-linecap="round"/>' : '<path d="M21 12l7 8M28 12l-7 8" stroke="#e5383b" stroke-width="2.8" stroke-linecap="round"/>'}</svg>`;
 drawSound();
-soundBtn.addEventListener('click', e => { e.stopPropagation(); soundOn = !soundOn; if (master) master.gain.value = soundOn ? .9 : 0; drawSound(); });
+soundBtn.addEventListener('click', e => { e.stopPropagation(); soundOn = !soundOn; if (master) master.gain.value = soundOn ? .9 : 0; if (!soundOn && window.speechSynthesis) speechSynthesis.cancel(); drawSound(); });
 
 // ---------------- UI ----------------
 const tray = document.getElementById('tray');
@@ -497,11 +536,253 @@ function collect(s){
   setTimeout(() => { f.remove(); refreshTray(); }, 950);
   if (!nextStation()) setTimeout(showFinale, 1500);
 }
-function showFinale(){ finale.classList.remove('hidden'); sfx.finale(); burst(player.position.clone().add(new THREE.Vector3(0,2,0)), 200); }
+function showFinale(){ finale.classList.remove('hidden'); sfx.finale(); setTimeout(() => say([['כל הכבוד מאיה! אספת את כל האוצרות!','he'],['You did it!','en']]), 1400); burst(player.position.clone().add(new THREE.Vector3(0,2,0)), 200); }
 document.getElementById('againBtn').addEventListener('click', () => {
   collected.clear(); refreshTray(); finale.classList.add('hidden');
-  STATIONS.forEach(s => { s.mesh.visible = true; s.prizeScale = 1; });
+  STATIONS.forEach(s => { s.mesh.visible = true; s.prizeScale = 1; s.cool = false; });
   sfx.tap();
+});
+
+// ---------------- English lessons (from Maya's review worksheet) ----------------
+const WORDS = [
+  {en:'talk', he:'לדבר', e:'🗣️', scr:'lkat'},
+  {en:'class', he:'כיתה', e:'🏫', scr:'acssl'},
+  {en:'family', he:'משפחה', e:'👨‍👩‍👧', scr:'imylaf'},
+  {en:'board', he:'לוח', e:'🟩', scr:'daorb'},
+  {en:'paper', he:'נייר', e:'📄', scr:'rapep'},
+  {en:'computer', he:'מחשב', e:'💻', scr:'ucotmpre'},
+  {en:'fly', he:'לעוף', e:'🕊️', scr:'lfy'},
+  {en:'teacher', he:'מורה', e:'👩‍🏫', scr:'eahcetr'},
+  {en:'see', he:'לראות', e:'👀', scr:'ese'}
+];
+const COMPLETE = [
+  {s:'Pizza is my favorite ___.', opts:['food','week'], a:'food', he:'פיצה היא האוכל האהוב עליי.'},
+  {s:'Ron has a ___ phone number.', opts:['new','happy'], a:'new', he:'לרון יש מספר טלפון חדש.'},
+  {s:'Do you have a pencil, ___?', opts:['please','thanks'], a:'please', he:'יש לך עיפרון, בבקשה?'},
+  {s:'Ella wants pasta for ___.', opts:['lunch','address'], a:'lunch', he:'אלה רוצה פסטה לארוחת צהריים.'},
+  {s:'Shira is a nice ___.', opts:['friend','day'], a:'friend', he:'שירה היא חברה נחמדה.'}
+];
+const QA = [
+  {q:'Where do you live?', he:'איפה את גרה?', a:'Orange Street.', aHe:'ברחוב אורנג׳.'},
+  {q:'How old are you?', he:'בת כמה את?', a:'I\'m 10 years old.', aHe:'אני בת עשר.'},
+  {q:'What\'s your favorite lesson?', he:'מה השיעור האהוב עלייך?', a:'Sports.', aHe:'ספורט.'},
+  {q:'Do you have a red pen?', he:'יש לך עט אדום?', a:'Yes, I do.', aHe:'כן, יש לי.'},
+  {q:'What\'s your favorite pet?', he:'מה חיית המחמד האהובה עלייך?', a:'Cats.', aHe:'חתולים.'}
+];
+const TRANSLATE = [
+  {en:'Do you have homework?', he:'יש לך שיעורי בית?', wrong:['יש לך ספר?','את גרה בעיר?']},
+  {en:'Max lives in a nice town.', he:'מקס גר בעיר נחמדה.', wrong:['למקס יש בית גדול.','מקס הולך לבית ספר נחמד.']},
+  {en:'I need a book and a pencil, please.', he:'אני צריכה ספר ועיפרון, בבקשה.', wrong:['יש לי ספר ועט, תודה.','אני רוצה מחברת ועיפרון.']},
+  {en:'The pupils are in a math lesson.', he:'התלמידים בשיעור חשבון.', wrong:['המורה בשיעור מוזיקה.','התלמידים בהפסקה.']},
+  {en:'Gal has one brother, one sister and a bird.', he:'לגל יש אח אחד, אחות אחת וציפור.', wrong:['לגל יש שני אחים וכלב.','לגל יש אחות אחת וחתול.']}
+];
+const PEOPLE = {
+  Miranda: {face:'👧', facts:['I live in Blue Town.','I am ten years old.','I go to Aviv School.','I have one brother and one sister.','I have a bird.','I like math lessons.','My favorite sport is football.']},
+  Jack: {face:'👦', facts:['I live in Green Town.','I am nine years old.','I go to Green School.','I have a sister.','I want a dog.','I like music lessons.','My teacher is nice.']}
+};
+const WHO = [
+  {s:'I live in Blue Town.', a:'Miranda', he:'אני גר/ה בעיר הכחולה.'},
+  {s:'I live in Green Town.', a:'Jack', he:'אני גר/ה בעיר הירוקה.'},
+  {s:'I am ten years old.', a:'Miranda', he:'אני בן/בת עשר.'},
+  {s:'I am nine years old.', a:'Jack', he:'אני בן/בת תשע.'},
+  {s:'I have a bird.', a:'Miranda', he:'יש לי ציפור.'},
+  {s:'I want a dog.', a:'Jack', he:'אני רוצה כלב.'},
+  {s:'I like music lessons.', a:'Jack', he:'אני אוהב/ת שיעורי מוזיקה.'},
+  {s:'I like math lessons.', a:'Miranda', he:'אני אוהב/ת שיעורי חשבון.'},
+  {s:'My favorite sport is football.', a:'Miranda', he:'הספורט האהוב עליי הוא כדורגל.'},
+  {s:'I go to Green School.', a:'Jack', he:'אני הולך/ת לבית הספר הירוק.'}
+];
+const PRIZE_HE = {map:'מפה', star:'כוכב', gem:'יהלום', shell:'צדף', crown:'כתר'};
+const PRAISE = [['כל הכבוד!','Great job!'],['מצוין!','Excellent!'],['יופי!','Well done!'],['נכון מאוד!','That\'s right!']];
+
+// ---------------- Speech: Hebrew + English voices (browser text-to-speech) ----------------
+const synth = window.speechSynthesis || null;
+let voices = [];
+const loadVoices = () => { try { voices = synth ? synth.getVoices() : []; } catch(e){ voices = []; } };
+loadVoices(); if (synth) synth.onvoiceschanged = loadVoices;
+function pickVoice(lang){
+  const ok = v => { const l = (v.lang||'').toLowerCase(); return lang === 'he' ? (l.startsWith('he') || l.startsWith('iw')) : l.startsWith('en'); };
+  const list = voices.filter(ok);
+  if (lang === 'en') return list.find(v => /en[-_]us/i.test(v.lang) && /google|samantha|aria|jenny|natural/i.test(v.name)) || list.find(v => /en[-_]us/i.test(v.lang)) || list[0];
+  return list.find(v => /google|natural|carmit|hila/i.test(v.name)) || list[0];
+}
+let sayToken = 0;
+function say(parts){
+  if (!synth) return;
+  const token = ++sayToken;
+  try { synth.cancel(); } catch(e){}
+  if (!soundOn) return;
+  let i = 0;
+  const next = () => {
+    if (token !== sayToken || i >= parts.length) return;
+    const [text, lang] = parts[i++];
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = lang === 'he' ? 'he-IL' : 'en-US';
+    const v = pickVoice(lang); if (v) u.voice = v;
+    u.rate = lang === 'en' ? .8 : .95;
+    u.onend = u.onerror = () => setTimeout(next, 220);
+    try { synth.speak(u); } catch(e){}
+  };
+  setTimeout(next, 60);
+}
+
+// ---------------- Quiz engine ----------------
+const quizEl = document.getElementById('quiz');
+const SPK = '<svg width="26" height="26" viewBox="0 0 32 32"><path d="M5 12h5l7-6v20l-7-6H5z" fill="#fff"/><path d="M21 11a7 7 0 010 10M24 7a12 12 0 010 18" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>';
+const shuffle = a => { for (let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+const pick = (a,n) => shuffle(a.slice()).slice(0,n);
+const hex = c => '#' + c.toString(16).padStart(6,'0');
+let quiz = null;
+
+function buildQuiz(id){
+  if (id === 'village') return pick(WORDS,4).map(w => ({type:'meaning', w}));
+  if (id === 'flowers') return pick(WORDS,3).map(w => ({type:'scramble', w}));
+  if (id === 'mushroom') return pick(COMPLETE,4).map(c => ({type:'complete', c}));
+  if (id === 'beach') return pick(QA,4).map(q => ({type:'qa', q}));
+  return [...pick(TRANSLATE,2).map(t => ({type:'translate', t})), ...pick(WHO,3).map(w => ({type:'who', w}))];
+}
+
+function openQuiz(s){
+  quiz = {s, items: buildQuiz(s.id), i: 0};
+  target = null; marker.visible = false; keys.clear();
+  quizEl.classList.remove('hidden');
+  renderQ();
+}
+function closeQuiz(){
+  if (!quiz) return;
+  quiz.s.cool = true; // re-opens after walking away and coming back
+  quiz = null; quizEl.classList.add('hidden'); quizEl.innerHTML = ''; say([]);
+}
+
+// Each question type returns: instruction (Hebrew), the big prompt, options, the correct answer, help and what to say on success.
+function describe(q){
+  if (q.type === 'meaning'){
+    const opts = shuffle([q.w, ...pick(WORDS.filter(x => x !== q.w), 2)]);
+    return {ins:'מה פירוש המילה?', prompt:q.w.en, promptSay:[[q.w.en,'en']],
+      opts: opts.map(o => ({key:o.en, html:`<span class="heb">${o.e} ${o.he}</span>`})), answer:q.w.en,
+      win:[[q.w.en,'en'],[q.w.he,'he']]};
+  }
+  if (q.type === 'complete'){
+    return {ins:'בחרי את המילה החסרה', prompt:q.c.s.replace('___','<span class="blank">?</span>'), promptSay:[[q.c.s.replace('___','...'),'en']],
+      opts: shuffle(q.c.opts.slice()).map(o => ({key:o, html:o, say:o})), answer:q.c.a, help:q.c.he,
+      win:[[q.c.s.replace('___', q.c.a),'en'],[q.c.he,'he']]};
+  }
+  if (q.type === 'qa'){
+    const opts = shuffle([q.q.a, ...pick(QA.filter(x => x !== q.q).map(x => x.a), 2)]);
+    return {ins:'בחרי את התשובה הנכונה', prompt:q.q.q, promptSay:[[q.q.q,'en']],
+      opts: opts.map(o => ({key:o, html:o, say:o})), answer:q.q.a, help:q.q.he,
+      win:[[q.q.a,'en'],[q.q.aHe,'he']]};
+  }
+  if (q.type === 'translate'){
+    const opts = shuffle([q.t.he, ...q.t.wrong]);
+    return {ins:'מה התרגום לעברית?', prompt:q.t.en, promptSay:[[q.t.en,'en']],
+      opts: opts.map(o => ({key:o, html:`<span class="heb">${o}</span>`})), answer:q.t.he,
+      win:[[q.t.en,'en'],[q.t.he,'he']]};
+  }
+  if (q.type === 'who'){
+    return {ins:'מי אומר את זה? מירנדה או ג׳ק?', prompt:q.w.s, promptSay:[[q.w.s,'en']], who:true,
+      opts: Object.entries(PEOPLE).map(([name,p]) => ({key:name, html:`<b>${p.face} ${name}</b>${p.facts.map(f => `<span>${f}</span>`).join('')}`, say:p.facts.join(' '), cls:'person'})),
+      answer:q.w.a, help:q.w.he,
+      win:[[q.w.a === 'Miranda' ? 'נכון, זאת מירנדה!' : 'נכון, זה ג׳ק!','he'],[q.w.a + ' says: ' + q.w.s,'en']]};
+  }
+  // scramble
+  return {ins:'סדרי את האותיות למילה באנגלית', prompt:`<span class="heb">${q.w.e} ${q.w.he}</span>`, promptSay:[[q.w.he,'he']], scramble:true, answer:q.w.en,
+    win:[[q.w.en,'en'],[q.w.he,'he']]};
+}
+
+function renderQ(){
+  const q = quiz.items[quiz.i], s = quiz.s, d = describe(q);
+  quiz.d = d; quiz.tries = 0;
+  const dots = quiz.items.map((_,k) => `<i class="${k < quiz.i ? 'on' : ''}"></i>`).join('');
+  let body;
+  if (d.scramble){
+    quiz.built = [];
+    body = `<div class="tiles slots">${[...d.answer].map((_,k) => `<button class="tile" data-slot="${k}"></button>`).join('')}</div>
+      <div class="tiles pool">${[...q.w.scr].map((ch,k) => `<button class="tile" data-tile="${k}">${ch}</button>`).join('')}</div>`;
+  } else {
+    body = `<div class="qopts${d.who ? ' who' : ''}">${d.opts.map((o,k) => `<div class="optwrap"><button class="opt ${o.cls||''}${o.say ? ' hasmini' : ''}" data-k="${k}">${o.html}</button>${o.say ? `<button class="mini" data-say="${k}" aria-label="Listen">${SPK}</button>` : ''}</div>`).join('')}</div>`;
+  }
+  quizEl.innerHTML = `<div class="qcard" style="--c:${hex(s.color)}">
+    <div class="qtop"><div class="qprize">${svg(s.prize)}</div><div class="qdots">${dots}</div><button class="qx" aria-label="Close">✕</button></div>
+    <div class="qins"><button class="spk" data-act="ins" aria-label="Listen">${SPK}</button><span>${d.ins}</span></div>
+    <div class="qbig"><span>${d.prompt}</span><button class="spk" data-act="prompt" aria-label="Listen">${SPK}</button></div>
+    ${body}
+    <div class="qfoot"><button class="help" data-act="help" aria-label="Help">💡</button><div class="hint" id="qhint"></div></div>
+  </div>`;
+  say([[d.ins,'he'], ...d.promptSay]);
+}
+
+function praise(){ const p = PRAISE[Math.floor(Math.random()*PRAISE.length)]; return p; }
+function right(el){
+  quiz.locked = true;
+  if (el) el.classList.add('ok');
+  if (actx){ const t = actx.currentTime; note(784,t,.25); note(1175,t+.1,.35); }
+  const p = praise();
+  say([[p[0],'he'], ...quiz.d.win]);
+  const words = quiz.d.win.reduce((n,[t]) => n + t.split(' ').length, 0);
+  setTimeout(() => {
+    if (!quiz) return;
+    quiz.locked = false; quiz.i++;
+    if (quiz.i >= quiz.items.length){
+      const s = quiz.s; quiz = null; quizEl.classList.add('hidden'); quizEl.innerHTML = '';
+      collect(s);
+      say([[`כל הכבוד מאיה! זכית ב${PRIZE_HE[s.prize]}!`,'he']]);
+    } else renderQ();
+  }, 1800 + words * 380);
+}
+function wrong(el){
+  quiz.tries++;
+  if (el){ el.classList.add('bad'); el.disabled = true; }
+  if (actx){ const t = actx.currentTime; note(220,t,.25,'sine',.12); }
+  say([['כמעט! נסי שוב','he']]);
+  if (quiz.tries >= 2) showHelp();
+}
+function showHelp(){
+  const d = quiz.d, hint = document.getElementById('qhint'), q = quiz.items[quiz.i];
+  if (d.scramble){
+    hint.textContent = `המילה מתחילה באות ${d.answer[0].toUpperCase()}`;
+    say([['המילה היא','he'],[d.answer,'en']]);
+  } else if (d.help){
+    hint.textContent = d.help; say([[d.help,'he']]);
+  } else {
+    const bad = [...quizEl.querySelectorAll('.opt:not([disabled])')].find(b => d.opts[+b.dataset.k].key !== d.answer);
+    if (bad){ bad.disabled = true; bad.classList.add('gone'); }
+    hint.textContent = 'הורדתי תשובה אחת לא נכונה';
+    say([['הורדתי תשובה אחת לא נכונה','he']]);
+  }
+}
+function scrambleTap(btn){
+  const q = quiz.items[quiz.i], slots = [...quizEl.querySelectorAll('[data-slot]')];
+  if (btn.dataset.tile !== undefined){
+    if (btn.classList.contains('used')) return;
+    const free = slots.find(sl => !sl.textContent); if (!free) return;
+    free.textContent = btn.textContent; free.dataset.from = btn.dataset.tile; btn.classList.add('used');
+    say([[btn.textContent,'en']]);
+  } else if (btn.dataset.slot !== undefined && btn.textContent){
+    quizEl.querySelector(`[data-tile="${btn.dataset.from}"]`).classList.remove('used');
+    btn.textContent = ''; delete btn.dataset.from;
+  }
+  if (slots.every(sl => sl.textContent)){
+    const word = slots.map(sl => sl.textContent).join('');
+    if (word === q.w.en){ slots.forEach(sl => sl.classList.add('ok')); right(null); }
+    else {
+      slots.forEach(sl => sl.classList.add('bad')); wrong(null);
+      setTimeout(() => { if (!quiz) return; slots.forEach(sl => { sl.classList.remove('bad'); sl.textContent = ''; delete sl.dataset.from; }); quizEl.querySelectorAll('[data-tile]').forEach(t => t.classList.remove('used')); }, 700);
+    }
+  }
+}
+quizEl.addEventListener('click', e => {
+  if (!quiz) return;
+  const b = e.target.closest('button'); if (!b) return;
+  const d = quiz.d;
+  if (b.classList.contains('qx')) return closeQuiz();
+  if (b.dataset.act === 'ins') return say([[d.ins,'he'], ...d.promptSay]);
+  if (b.dataset.act === 'prompt') return say(d.promptSay);
+  if (b.dataset.act === 'help') return showHelp();
+  if (b.dataset.say !== undefined) return say([[d.opts[+b.dataset.say].say,'en']]);
+  if (quiz.locked) return;
+  if (d.scramble) return scrambleTap(b);
+  if (b.dataset.k !== undefined){ d.opts[+b.dataset.k].key === d.answer ? right(b) : wrong(b); }
 });
 
 // ---------------- Input ----------------
@@ -533,6 +814,7 @@ document.getElementById('playBtn').addEventListener('click', () => {
   document.getElementById('start').classList.add('hidden');
   ['tray','soundBtn','jumpBtn'].forEach(id => document.getElementById(id).classList.remove('hidden'));
   started = true; startTime = performance.now(); lastInput = 0;
+  say([['שלום מאיה! בואי נלמד אנגלית ונאסוף אוצרות','he'],["Let's go!",'en']]);
 });
 
 // ---------------- Loop ----------------
@@ -553,6 +835,7 @@ function update(dt, t){
   if (keys.has('arrowright')||keys.has('d')) move.x += 1;
   if (move.lengthSq()) { target = null; marker.visible = false; move.normalize(); }
   else if (target){ move.set(target.x-player.position.x, 0, target.z-player.position.z); if (move.length() < .35){ target = null; move.set(0,0,0); } else move.normalize(); }
+  if (quiz){ move.set(0,0,0); target = null; }
   const moving = started && move.lengthSq() > 0;
   if (moving){
     const speed = 7.5, nx = player.position.x + move.x*speed*dt, nz = player.position.z + move.z*speed*dt;
@@ -580,7 +863,9 @@ function update(dt, t){
     s.mesh.scale.setScalar(s.prizeScale * (1 + (nx===s ? Math.sin(t*4)*.08 : 0)));
     s.mesh.rotation.y = t*1.6 + s.index; s.mesh.position.y = s.y + 2.3 + Math.sin(t*2+s.index)*.25 + (got ? (1-s.prizeScale)*3 : 0);
     s.ring.material.emissiveIntensity = got ? .25 : (nx===s ? 1.2+Math.sin(t*5)*.6 : .7);
-    if (started && !got && Math.hypot(player.position.x-s.x, player.position.z-s.z) < 3.1) collect(s);
+    const sd = Math.hypot(player.position.x-s.x, player.position.z-s.z);
+    if (s.cool && sd > 5) s.cool = false;
+    if (started && !got && !quiz && !s.cool && sd < 3.1) openQuiz(s);
   }
   // guide
   if (nx){
@@ -628,7 +913,7 @@ function update(dt, t){
   sun.position.copy(player.position).add(new THREE.Vector3(30, 55, 22)); sun.target.position.copy(player.position);
 
   // gentle hand hint if the child hasn't moved yet
-  const idle = started && performance.now() - Math.max(lastInput, startTime) > 2500 && nx && !target;
+  const idle = started && performance.now() - Math.max(lastInput, startTime) > 2500 && nx && !target && !quiz;
   if (idle){
     const dx = nx.x-player.position.x, dz = nx.z-player.position.z, d = Math.hypot(dx,dz), k = Math.min(6, d);
     const p = toScreen(new THREE.Vector3(player.position.x+dx/d*k, player.position.y, player.position.z+dz/d*k));
@@ -644,7 +929,7 @@ function frame(){
 }
 frame();
 const ld = document.getElementById('loading'); ld.style.opacity = 0; setTimeout(() => ld.remove(), 700);
-window.__game = { STATIONS, player, collected, collect, height, camera };
+window.__game = { STATIONS, player, collected, collect, height, camera, openQuiz, get quiz(){ return quiz; } };
 }
 </script>
 </body>
